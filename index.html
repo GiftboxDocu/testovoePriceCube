@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Как ИИ подбирает цены — настройте под себя</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f4f7;--card:#fff;--text:#001a34;--muted:#5c6773;--line:#e1e6ec;
+  --blue:#005bff;--blue-soft:#e6efff;--blue-dark:#0048cc;--ok:#0a9a4b;--ok-soft:#e3f6ec;--warn:#b86b00;--warn-soft:#fff1dc;--bad:#d6264f;--bad-soft:#fde8ed;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1218;--card:#17202a;--text:#eef3f8;--muted:#9aa7b4;--line:#2a3643;--blue:#4d8dff;--blue-soft:#16294d;--blue-dark:#6ea1ff;--ok:#38c776;--ok-soft:#12301f;--warn:#f0a53a;--warn-soft:#33260f;--bad:#ff6b8b;--bad-soft:#3a1822}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1218;--card:#17202a;--text:#eef3f8;--muted:#9aa7b4;--line:#2a3643;--blue:#4d8dff;--blue-soft:#16294d;--blue-dark:#6ea1ff;--ok:#38c776;--ok-soft:#12301f;--warn:#f0a53a;--warn-soft:#33260f;--bad:#ff6b8b;--bad-soft:#3a1822}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.top-in{max-width:760px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:10px;font-weight:700}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:15px}
+.top small{color:var(--muted);font-weight:500;margin-left:auto}
+main{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+.card{background:var(--card);border-radius:16px;padding:28px;border:1px solid var(--line)}
+h1{font-size:28px;line-height:1.2;margin:0 0 12px;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.3;margin:0 0 14px;letter-spacing:-.005em}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:12px;padding:15px 28px;cursor:pointer;background:var(--blue);color:#fff;min-height:52px;box-shadow:0 4px 12px rgba(0,91,255,.35)}
+.btn:hover{background:var(--blue-dark)}
+.btn.sec{background:var(--blue-soft);color:var(--blue)}
+.btn.sec:hover{filter:brightness(.97)}
+.btn.ghost{background:var(--card);color:var(--text);border:2px solid var(--line);box-shadow:none;padding:13px 22px}.btn.ghost:hover{border-color:var(--blue)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.row .sp{flex:1}
+.points{list-style:none;padding:0;margin:18px 0 6px;display:grid;gap:10px}
+.points li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--bg);border-radius:12px}
+.points b{color:var(--blue)}
+/* progress */
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.step{flex:1}
+.step .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.step .bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.step span{display:block;font-size:12px;color:var(--muted);margin-top:5px;line-height:1.3}
+.step.cur span{color:var(--text);font-weight:600}
+.qhead{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px;margin-bottom:10px}
+.qhead b{color:var(--blue)}
+.q-text{font-size:17px}
+.detail{margin:14px 0 0;border:1px solid var(--line);border-radius:12px}
+.detail summary{cursor:pointer;padding:11px 14px;font-weight:600;font-size:14px;color:var(--blue);list-style:none}
+.detail summary::-webkit-details-marker{display:none}
+.detail summary::before{content:"+ ";font-weight:700}
+.detail[open] summary::before{content:"− "}
+.detail div{padding:0 14px 12px;font-size:14px;color:var(--muted)}
+.opts{display:grid;gap:10px;margin-top:22px}
+@media(min-width:620px){.opts{grid-template-columns:repeat(3,1fr)}}
+.opt{font:inherit;text-align:left;border:2px solid color-mix(in srgb,var(--blue) 40%,var(--line));box-shadow:0 1px 4px rgba(0,26,52,.14);background:var(--card);color:var(--text);border-radius:12px;padding:14px;cursor:pointer;font-weight:600;min-height:56px}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
+.opt:hover{border-color:var(--blue)}
+.opt.on{border-color:var(--blue);background:var(--blue-soft)}
+.opt.on.warn{border-color:var(--warn);background:var(--warn-soft)}
+.opt.on.bad{border-color:var(--bad);background:var(--bad-soft)}
+textarea{width:100%;font:inherit;color:var(--text);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;margin-top:14px;min-height:84px;resize:vertical}
+textarea:focus{border-color:var(--blue);outline:none}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+/* summary */
+.sum{display:grid;gap:8px;margin:16px 0}
+.sum div{color:var(--text);display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:14px}
+.tag{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.note{display:block;color:var(--muted);margin-top:2px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.stat{flex:1;min-width:120px;padding:12px 14px;border-radius:12px;background:var(--blue-soft)}
+.stat b{display:block;font-size:24px;color:var(--blue)}
+.done{text-align:center;padding:12px 0}
+.done .ic{width:56px;height:56px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;margin:0 auto 14px;font-size:28px}
+.formbox{margin-top:26px;padding-top:24px;border-top:2px solid var(--line)}.field{margin-top:14px}.field label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}.field input,.field select{width:100%;font:inherit;color:var(--text);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:48px}.field input:focus,.field select:focus{border-color:var(--blue);outline:none}.err{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--bad-soft);color:var(--bad);font-size:14px;font-weight:600}.btn.big{flex:1 1 260px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><span class="logo">₽</span><span>Ценообразование</span><small>Настройка ИИ-стратегии</small></div></header>
+<main id="app"></main>
+
+<script>
+var OPT=[{k:"ok",t:"Согласен",s:"Так и работайте"},{k:"warn",t:"Согласен, но…",s:"Есть уточнение"},{k:"bad",t:"Не согласен",s:"Нужно иначе"}];
+var BLOCKS=[
+{name:"Параметры ИИ модели и как она работает",qs:[
+ {h:"Цель — чистая прибыль",t:"Модель ищет цену, при которой растёт чистая прибыль. Для этого она учитывает ваши переменные издержки (себестоимость, логистику, комиссию маркетплейса), постоянные издержки, спрос и ситуацию на рынке.",chk:"В отчёте по каждому изменению цены вы увидите расчёт: прибыль до и после."},
+ {h:"На каких данных она учится",t:"Для прогноза спроса модель берёт историю цен и продаж, акции, размер СПП, остатки, цены конкурентов, сезонность, трафик карточек, рекламные расходы и, для сезонных товаров, погоду.",chk:"Вы сами решаете, какие источники включены для вашего магазина."},
+ {h:"Понятные слова вместо терминов",t:"Мы не прячемся за терминами. Говорим просто - модель знает, что спрос не падает по прямой: у каждой цены есть порог, после которого покупатели уходят резко. Также, она ищет похожие товары у конкурентов и берёт их историю, когда у вашего товара данных мало. Модель учитывает, что один ваш товар «съедает» продажи другого (каннибализация).",term:"Для специалистов: перекрёстная эластичность спроса, иерархические байесовские модели, градиентный бустинг."},
+ {h:"Сезон — не заслуга цены",t:"Бывает, что продажи выросли при высокой цене, потому что маркетплейс изменил размер соинвеста или наступил сезон, а не потому что цена сработала. Модель отделяет влияние сезона, СПП, акций и трафика от влияния самой цены и только потом делает выводы. Иначе она бы «научилась» поднимать цены без причины.",term:"Для специалистов: эндогенность цены и методы причинной оценки эффекта (Double ML, causal forests)."},
+ {h:"Дефицит — это не низкий спрос",t:"Если товар закончился или остался последний, продажи не равны спросу: люди хотели купить, но не смогли. Модель помечает такие дни как исключения и не использует их для обучения, чтобы не занизить спрос.",term:"Для специалистов: цензурированный спрос."}
+]},
+{name:"Формирование цены",qs:[
+ {h:"Ваши правила важнее модели",t:"Цена выбирается только внутри ваших границ: минимальная маржа, минимальная цена продажи, план продаж на сезон, постепенный подъём цены перед акциями, максимальное изменение за один шаг и единая цена для всех размеров товара. Модель не может их нарушить.",chk:"Любую границу можно изменить в настройках, и это сразу видно в истории изменений."},
+ {h:"Продать партию в срок",t:"Вам важно не только заработать на единице товара, но и распродать всю партию к нужной дате. Поэтому модель учитывает складские остатки, скорость оборачиваемости и сезонность, а не гонится за максимальной ценой сегодня."},
+ {h:"Прогноз по каждому товару",t:"Для каждого товара модель прогнозирует спрос на ближайший период, считает прибыль при разных ценах и выбирает ту, где прибыль максимальна и все ограничения соблюдены.",chk:"Для каждого решения мы сохраняем причину: какие факторы повлияли и какие цены рассматривались."}
+]},
+{name:"Цены установлены и мы конкурируем",qs:[
+ {h:"Смотрим на конкурентов",t:"Спрос на ваш товар меняется, когда конкуренты меняют цены. Модель отслеживает цены и продажи похожих товаров на Ozon и Wildberries и учитывает это при расчёте. Она не копирует их цены, а оценивает, как разница с рынком влияет на ваши продажи."},
+ {h:"Самое главное - долгосрочный эффект важнее успеха одной недели",t:"Цена влияет на лояльность покупателей, реакцию конкурентов и ваши запасы. Поэтому модель избегает резких скачков: рывок цены может дать рост за неделю, но потом обернуться потерей позиций в выдаче и доверия покупателей."}
+]}
+];
+var FINAL={h:"Улучшит ли это вашу прибыль?",t:"Если собрать всё вместе, такая стратегия должна добавить чистой прибыли по сравнению с ручным управлением ценами."};
+function fresh(){return{screen:"intro",b:0,q:0,ans:{},fin:null,sent:false,form:{name:"",contact:"",shop:"",mp:"Ozon"}}}
+var S=fresh();
+var app=document.getElementById("app");
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function key(b,q){return b+"-"+q}
+function total(){return BLOCKS.reduce(function(a,b){return a+b.qs.length},0)}
+
+function steps(){
+  var h='<div class="steps">';
+  BLOCKS.forEach(function(b,i){
+    var pct=S.screen==="final"||S.screen==="result"||i<S.b?100:(i===S.b?Math.round(S.q/b.qs.length*100):0);
+    h+='<div class="step'+(i===S.b&&S.screen==="q"?' cur':'')+'"><div class="bar"><i style="width:'+pct+'%"></i></div><span>'+esc(b.name)+'</span></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function intro(){
+  app.innerHTML='<div class="card"><h1>Хотите узнать секрет, как наша ИИ модель подбирает цены?</h1><p class="q-text">Расскажем, как наша модель принимает решения, шаг за шагом и без «чёрного ящика». На каждом шаге вы говорите, согласны ли вы, и мы настраиваем стратегию под ваш взгляд на ценообразование.</p><ul class="points"><li><b>3 блока</b><span>как устроена модель, как выбирается цена, как мы конкурируем</span></li><li><b>10 вопросов</b><span>около 3 минут; можно уточнить или не согласиться</span></li><li><b>Результат</b><span>настройки стратегии под вас и план проверки на ваших данных</span></li></ul><div class="row"><button class="btn" id="go">Да, хочу узнать</button></div></div>';
+  document.getElementById("go").onclick=function(){S.screen="q";S.b=0;S.q=0;render()};
+}
+function question(){
+  var B=BLOCKS[S.b],Q=B.qs[S.q],k=key(S.b,S.q),a=S.ans[k]||{};
+  var done=0;for(var i=0;i<S.b;i++)done+=BLOCKS[i].qs.length;done+=S.q+1;
+  var h=steps()+'<div class="card"><div class="qhead"><span><b>'+esc(B.name)+'</b></span><span>Вопрос '+(S.q+1)+' из '+B.qs.length+'</span></div><h2>'+esc(Q.h)+'</h2><p class="q-text">'+esc(Q.t)+'</p>';
+  if(Q.chk)h+='<details class="detail" open><summary>Как вы сможете это проверить</summary><div>'+esc(Q.chk)+'</div></details>';
+  if(Q.term)h+='<details class="detail" open><summary>Как это называется у специалистов</summary><div>'+esc(Q.term)+'</div></details>';
+  h+='<div class="opts" role="group" aria-label="Ваш ответ">';
+  OPT.forEach(function(o){h+='<button class="opt '+o.k+(a.v===o.k?' on':'')+'" data-v="'+o.k+'" aria-pressed="'+(a.v===o.k)+'">'+o.t+'<small>'+o.s+'</small></button>'});
+  h+='</div>';
+  if(a.v&&a.v!=="ok"){
+    h+='<textarea id="note" placeholder="'+(a.v==="warn"?'Что именно уточнить?':'Как, по-вашему, должно быть?')+'" aria-label="Комментарий">'+esc(a.n||"")+'</textarea><div class="hint">Мы учтём это при настройке стратегии. Комментарий необязателен.</div>';
+  }
+  var last=S.b===BLOCKS.length-1&&S.q===B.qs.length-1;
+  h+='<div class="row">'+((S.b||S.q)?'<button class="btn ghost" id="back">Назад</button>':'')+'<span class="sp"></span><button class="btn" id="next"'+(a.v?'':' disabled')+'>'+(last?'К итогу':'Дальше')+'</button></div></div>';
+  app.innerHTML=h;
+  app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){S.ans[k]={v:b.dataset.v,n:(S.ans[k]||{}).n||""};render();var n=document.getElementById("note");if(n)n.focus()}});
+  var n=document.getElementById("note");if(n)n.oninput=function(){S.ans[k].n=n.value};
+  document.getElementById("next").onclick=function(){
+    if(S.q<B.qs.length-1)S.q++;else if(S.b<BLOCKS.length-1){S.b++;S.q=0}else S.screen="final";
+    render();
+  };
+  var bk=document.getElementById("back");if(bk)bk.onclick=function(){
+    if(S.q>0)S.q--;else{S.b--;S.q=BLOCKS[S.b].qs.length-1}render();
+  };
+}
+function answerRows(){var r="";BLOCKS.forEach(function(B,bi){B.qs.forEach(function(Q,qi){var a=S.ans[key(bi,qi)]||{v:"ok"};var o=OPT.filter(function(x){return x.k===a.v})[0];r+='<div><span class="tag '+a.v+'">'+o.t+'</span><span><b>'+esc(Q.h)+'</b>'+(a.n?'<span class="note">'+esc(a.n)+'</span>':'')+'</span></div>'})});return r}
+function final(){
+  var F=[{k:"yes",t:"Да, согласен",s:"Хочу такую стратегию"},{k:"pilot",t:"Хочу сначала проверить",s:"На части товаров, с контрольной группой"},{k:"no",t:"Пока не уверен",s:"Нужны ещё доводы"}];
+  var h=steps()+'<div class="card"><h2>'+FINAL.h+'</h2><p class="q-text">'+FINAL.t+'</p><div class="opts">';
+  F.forEach(function(o){h+='<button class="opt '+(o.k==="no"?'warn ':'')+(S.fin===o.k?'on':'')+'" data-v="'+o.k+'">'+o.t+'<small>'+o.s+'</small></button>'});
+  h+='</div><details class="detail" open><summary>Учтем ваши ответы</summary><div><div class="sum">'+answerRows()+'</div></div></details><div class="formbox" id="form"><h2>Оставьте заявку на подключение</h2><p class="muted">Укажите контакты: мы свяжемся, обсудим ваши ответы и настроим стратегию.</p><div class="field"><label for="f-name">Ваше имя</label><input id="f-name" autocomplete="name" value="'+esc(S.form.name)+'"></div><div class="field"><label for="f-contact">Телефон или Telegram</label><input id="f-contact" autocomplete="tel" value="'+esc(S.form.contact)+'"></div><div class="err" id="err" hidden></div><div class="row"><button class="btn ghost" id="back">Назад</button><span class="sp"></span><button class="btn big" id="submit">Оставить заявку на подключение</button></div></div></div>';
+  app.innerHTML=h;
+  app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){S.fin=b.dataset.v;app.querySelectorAll(".opt").forEach(function(x){x.classList.toggle("on",x===b)});document.getElementById("form").scrollIntoView({behavior:"smooth",block:"center"})}});
+  document.getElementById("back").onclick=function(){S.screen="q";S.b=BLOCKS.length-1;S.q=BLOCKS[S.b].qs.length-1;render()};
+  [["f-name","name"],["f-contact","contact"]].forEach(function(p){var el=document.getElementById(p[0]);el.oninput=el.onchange=function(){S.form[p[1]]=el.value}});
+  document.getElementById("submit").onclick=function(){
+    var e=document.getElementById("err");
+    if(!S.fin){e.textContent="Выберите ответ на вопрос «Улучшит ли это вашу прибыль?» выше.";e.hidden=false;return}
+    if(!S.form.name.trim()||!S.form.contact.trim()){e.textContent="Укажите имя и телефон или Telegram, чтобы мы могли связаться.";e.hidden=false;return}
+    S.sent=true;S.screen="result";render()};
+}
+function result(){
+  if(S.sent){
+    app.innerHTML=steps()+'<div class="card done"><div class="ic">✓</div><h2>Заявка отправлена</h2><p class="muted">Команда свяжется с вами, обсудит ваши замечания и настроит стратегию. Первый отчёт покажет прибыль до и после по каждому товару.</p><div class="row" style="justify-content:center"><button class="btn sec" id="again">Пройти заново</button></div></div>';
+    document.getElementById("again").onclick=function(){S=fresh();render()};return;
+  }
+  var cnt={ok:0,warn:0,bad:0},rows="";
+  BLOCKS.forEach(function(B,bi){B.qs.forEach(function(Q,qi){
+    var a=S.ans[key(bi,qi)]||{v:"ok"};cnt[a.v]++;
+    var o=OPT.filter(function(x){return x.k===a.v})[0];
+    rows+='<div><span class="tag '+a.v+'">'+o.t+'</span><span><b>'+esc(Q.h)+'</b>'+(a.n?'<span class="note">'+esc(a.n)+'</span>':'')+'</span></div>';
+  })});
+  var finTxt={yes:"Запускаем стратегию на всём ассортименте",pilot:"Запускаем пилот на части товаров с контрольной группой",no:"Начнём с демонстрации расчётов на ваших данных"}[S.fin];
+  var h=steps()+'<div class="card"><h2>Заявка на подключение</h2><p class="muted">'+finTxt+'.</p><details class="detail" open><summary>Ваши ответы</summary><div><div class="sum">'+rows+'</div></div></details><div class="row"><button class="btn ghost" id="back">Изменить ответы</button><span class="sp"></span><button class="btn" id="send">Отправить заявку на подключение</button></div></div>';
+  app.innerHTML=h;
+  document.getElementById("back").onclick=function(){S.screen="q";S.b=0;S.q=0;render()};
+  document.getElementById("send").onclick=function(){S.sent=true;render()};
+}
+function render(){
+  if(S.screen==="intro")intro();else if(S.screen==="q")question();else if(S.screen==="final")final();else result();
+  window.scrollTo(0,0);
+}
+render();
+</script>
+</body>
+</html>
